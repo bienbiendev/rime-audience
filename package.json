@@ -60,7 +60,7 @@
   },
   "peerDependencies": {
     "@sveltejs/kit": "^3.0.0",
-    "rimecms": "^1.6.4",
+    "rimecms": "^1.8.0",
     "svelte": "^5.57.1"
   },
   "dependencies": {
@@ -84,7 +84,7 @@
     "prettier": "^3.10.1",
     "prettier-plugin-svelte": "^4.1.1",
     "publint": "^0.3.21",
-    "rimecms": "^1.6.4",
+    "rimecms": "^1.8.0",
     "sharp": "^0.35.6",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8",
