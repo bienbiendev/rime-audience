@@ -231,7 +231,7 @@ describe('summarize: visits, visitors, page views', () => {
     expect(stats.pages).toEqual([]);
     expect(stats.sources).toEqual([]);
     expect(stats.peak).toBeNull();
-    expect(stats.live).toEqual({ visits: 0, pages: [] });
+    expect(stats.live).toEqual({ visits: 0 });
   });
 });
 
@@ -367,7 +367,7 @@ describe('summarize: right now', () => {
   const now = new Date('2026-12-02T11:00:00Z');
   const ago = (minutes: number) => new Date(+now - minutes * 60_000).toISOString();
 
-  it('counts the visits with a page in the last five minutes, each at its latest page', () => {
+  it('counts the visits with a page in the last five minutes, once each', () => {
     const { live } = week(
       [
         row('gone', ago(6), { page: '/gone' }),
@@ -378,20 +378,10 @@ describe('summarize: right now', () => {
       now
     );
     expect(live.visits).toBe(2);
-    expect(live.pages).toEqual(['/c', '/a']);
   });
 
   it('leaves out a page exactly five minutes old', () => {
     const { live } = week([row('a', ago(5))], now);
     expect(live.visits).toBe(0);
-  });
-
-  it('lists the last five visits but counts them all', () => {
-    const rows = Array.from({ length: 7 }, (_, i) =>
-      row(`s${i}`, ago(4 - i * 0.5), { page: `/p${i}` })
-    );
-    const { live } = week(rows, now);
-    expect(live.visits).toBe(7);
-    expect(live.pages).toEqual(['/p2', '/p3', '/p4', '/p5', '/p6']);
   });
 });

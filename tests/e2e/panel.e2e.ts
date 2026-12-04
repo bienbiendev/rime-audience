@@ -100,12 +100,9 @@ test.describe('the Audience page', () => {
     );
   });
 
-  test('shows who is here right now', async ({ page }) => {
+  test('shows how many visitors are here right now', async ({ page }) => {
     await page.goto('/panel/audience');
     await expect(page.locator('.audience__live')).toHaveText('3 right now');
-    const now = page.locator('.audience__now');
-    await expect(now).toContainText('Right now:');
-    for (const path of ['/contact', '/about', '/blog']) await expect(now).toContainText(path);
   });
 
   test('switches between 7, 30 and 90 days', async ({ page }) => {

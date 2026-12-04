@@ -7,7 +7,7 @@ tracker for your site's layout and an **Audience** page in the panel.
   a scroll). A page that is only loaded, by a robot or by anyone, is never counted and never gets a
   cookie.
 - Visits, unique visitors, page views and pages per visit, compared with the period before; visits
-  per day, devices, days × hours, pages with entries and bounce, sources, and who is here right now.
+  per day, devices, days × hours, pages with entries and bounce, sources, and how many visitors are here right now.
 - No IP address and no user agent stored. No third party. No consent banner needed under the CNIL
   rules (see [Privacy](#privacy)).
 

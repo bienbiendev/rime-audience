@@ -188,7 +188,7 @@ test.describe('GET /api/audience/stats', () => {
         expect(stats.daily).toHaveLength(days);
         expect(stats.language).toBe('en');
         expect(stats.current).toEqual({ visits: 1, visitors: 1, pageviews: 2, depth: 2 });
-        expect(stats.live).toEqual({ visits: 1, pages: ['/contact'] });
+        expect(stats.live).toEqual({ visits: 1 });
       }
       await staff.dispose();
     });

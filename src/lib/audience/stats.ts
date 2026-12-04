@@ -47,7 +47,7 @@ export type Stats = {
   /** By visits; `null` is a visit with no referrer. */
   sources: { host: string | null; visits: number }[];
   /** The visits with a page in the last five minutes, and the page the last five of them are on. */
-  live: { visits: number; pages: string[] };
+  live: { visits: number };
   /** The panel language, from the config's `panel.language`: the page's texts follow it. */
   language: Language;
 };
@@ -186,7 +186,6 @@ export function summarize(
 
   // ---- right now: the visits with a page in the last five minutes
   const recent = sorted.filter((row) => +now - +new Date(row.createdAt) < 5 * 60 * 1000);
-  const liveSessions = sessionsOf(recent).map((list) => list[list.length - 1]);
 
   return {
     days,
@@ -202,9 +201,6 @@ export function summarize(
     sources: [...sources.entries()]
       .map(([host, visits]) => ({ host, visits }))
       .sort((a, b) => b.visits - a.visits),
-    live: {
-      visits: liveSessions.length,
-      pages: liveSessions.slice(-5).map((row) => row.page)
-    }
+    live: { visits: sessionsOf(recent).length }
   };
 }

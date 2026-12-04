@@ -295,12 +295,6 @@
         </section>
       </div>
 
-      {#if stats.live.pages.length}
-        <p class="audience__now">
-          {t.now}
-          {#each stats.live.pages as page, i (i)}{i ? ', ' : ' '}{page}{/each}
-        </p>
-      {/if}
       <p class="audience__footnote audience__footnote--page">{footnote}</p>
     {/if}
   </div>
@@ -696,8 +690,7 @@
     text-overflow: ellipsis;
   }
 
-  .audience__empty,
-  .audience__now {
+  .audience__empty {
     color: var(--rz-fg-muted);
   }
 

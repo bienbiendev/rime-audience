@@ -41,7 +41,6 @@ const en = {
   sources: 'Sources',
   direct: 'Direct',
   others: 'Others',
-  now: 'Right now:',
   fromTo: (from: string, to: string) => `From ${from} to ${to}.`,
   compared: (from: string, to: string, days: number) =>
     `From ${from} to ${to}, compared with the ${days} days before.`,
@@ -88,7 +87,6 @@ const fr: Strings = {
   sources: 'Provenance',
   direct: 'Direct',
   others: 'Autres',
-  now: 'En ce moment :',
   // a month cut short brings its own full stop: « au 4 déc. »
   fromTo: (from, to) => `Du ${from} au ${to}${to.endsWith('.') ? '' : '.'}`,
   compared: (from, to, days) => `Du ${from} au ${to}, comparé aux ${days} jours d’avant.`,
