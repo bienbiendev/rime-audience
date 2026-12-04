@@ -1,6 +1,6 @@
 {
   "name": "@rimecms/audience",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "First-party, consent-free audience measurement for rime: a page-view tracker and an Audience page in the panel.",
   "keywords": [
     "rime",
