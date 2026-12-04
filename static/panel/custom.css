@@ -1,0 +1,6 @@
+/* The Audience page's one accent: the visits tile, the busiest day, mobile, the days × hours grid
+ * and the live dot. Everything else is grey. The page's default is lime, #d6f36f: uncomment the
+ * line below to try orange, or pink with #ee5fa0. */
+:root {
+	/* --rz-data-accent: #e8633a; */
+}
