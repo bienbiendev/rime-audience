@@ -1,7 +1,7 @@
 # @rimecms/audience
 
 First-party, consent-free audience measurement for [rime](https://github.com/bienbiendev/rime): a small
-tracker for your site's layout and an **Audience** page in the panel.
+tracker for your site's layout, an **Audience** page in the panel and a summary card on its dashboard.
 
 - One row per page view, written only once the visitor **does something** on the page (a tap, a key,
   a scroll). A page that is only loaded, by a robot or by anyone, is never counted and never gets a
@@ -17,7 +17,7 @@ tracker for your site's layout and an **Audience** page in the panel.
 pnpm add @rimecms/audience
 ```
 
-Peer dependencies: `rimecms` ^1.6.4, `svelte` ^5.57.1, `@sveltejs/kit` ^3.
+Peer dependencies: `rimecms` ^1.8.5, `svelte` ^5.57.1, `@sveltejs/kit` ^3.
 
 ## Configure
 
@@ -44,8 +44,9 @@ Then restart the dev server (or run `rime generate`): rime writes the panel rout
 | ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `retention` | `180`                  | How many days a page view is kept. Older rows are deleted at most once an hour, by the page views and by the Audience page: no cron job. |
 | `timeZone`  | the server's time zone | The IANA time zone the days and hours are counted in. Set it: a server often runs in UTC.                                                |
+| `widget`    | `true`                 | The Audience card on the panel dashboard. `false` leaves it out; the Audience page stays.                                                |
 
-Both are optional: `audience()` alone works.
+All are optional: `audience()` alone works.
 
 A period is compared with the one before only while that one is still kept: twice the period has to
 fit in `retention`.
@@ -71,6 +72,17 @@ It waits for the visitor's first tap, key or scroll, then sends the page to
 counts. A page loaded in full waits for its own first gesture. The referrer goes with the first page
 only. Inside a frame, such as the panel's live preview, it never counts.
 
+## On the dashboard
+
+The plugin adds an **Audience** card to the panel dashboard, top left, above the collections and
+after your own `panel.components.widgets`. It shows the visits, unique visitors, page views and pages
+per visit of the last 30 days, each with its change against the 30 days before and its last 14 days as
+small bars, and how many visitors are here right now. Its title leads to the Audience page, which
+opens on the same 30 days.
+
+`audience({ widget: false })` leaves the card out; the Audience page stays. The card is a dashboard
+widget, so it is not shown either when `panel.components.dashboard` replaces the dashboard.
+
 ## The accent
 
 The page has a single colour, set in the stylesheet your config names in `panel.css`; everything else
@@ -83,7 +95,8 @@ is grey:
 }
 ```
 
-It fills the visits tile and marks the busiest day, mobile, the days × hours grid and the live dot.
+It fills the visits tile and marks the busiest day, mobile, the days × hours grid and the live dot. On
+the dashboard card it marks the live dot and the last day of the visits.
 The tile's text turns black or white by the accent's lightness, and the marks keep a lightness that
 reads on the panel's light and dark surfaces, so any colour works.
 

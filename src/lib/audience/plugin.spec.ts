@@ -3,6 +3,7 @@ import Dashboard from './Dashboard.svelte';
 import { audience as audienceClient } from './module.js';
 import { audience } from './module.server.js';
 import type { Row, Stats } from './stats.js';
+import Widget from './Widget.svelte';
 
 type Rule = (user?: unknown) => boolean;
 
@@ -13,7 +14,11 @@ type Configured = {
     panel?: unknown;
     access: Record<'create' | 'read' | 'update' | 'delete', Rule>;
   }[];
-  panel: { routes: Record<string, { label: string; component: unknown }>; language: string };
+  panel: {
+    routes: Record<string, { label: string; component: unknown }>;
+    components?: { header?: unknown[]; widgets?: { component: unknown; placement?: string }[] };
+    language: string;
+  };
   icons: Record<string, unknown>;
 };
 
@@ -74,6 +79,32 @@ describe('audience(), server half', () => {
     expect(config.panel.language).toBe('en');
   });
 
+  it('adds the dashboard widget top left, after the widgets of the config, once', () => {
+    const Header = () => {};
+    const Own = () => {};
+    const own = { component: Own, placement: 'top-right' };
+    const config = { ...base(), panel: { components: { header: [Header], widgets: [own] } } };
+    const once = plugin.configure!(config as never) as unknown as Configured;
+    const twice = plugin.configure!(once as never) as unknown as Configured;
+    const widgets = [own, { component: Widget, placement: 'top-left' }];
+    expect(once.panel.components?.widgets).toEqual(widgets);
+    expect(twice.panel.components?.widgets).toEqual(widgets);
+    expect(once.panel.components?.header).toEqual([Header]);
+  });
+
+  it('leaves the widget out with `widget: false`: the page and the widgets of the config stay', () => {
+    const without = audience({ widget: false });
+    const bare = without.configure!(base() as never) as unknown as Configured;
+    expect(bare.panel.components).toBeUndefined();
+    expect(bare.panel.routes.audience.component).toBe(Dashboard);
+    expect(bare.collections.map((c) => c.slug)).toEqual(['pages', 'pageviews']);
+
+    const own = { component: () => {}, placement: 'top-right' };
+    const config = { ...base(), panel: { components: { widgets: [own] } } };
+    const kept = without.configure!(config as never) as unknown as Configured;
+    expect(kept.panel.components?.widgets).toEqual([own]);
+  });
+
   it('refuses a time zone that does not exist when the plugin is made', () => {
     expect(() => audience({ timeZone: 'Europe/Pari' })).toThrow(RangeError);
     expect(() => audience({ timeZone: 'Europe/Pari' })).toThrow(/Europe\/Pari/);
@@ -83,14 +114,24 @@ describe('audience(), server half', () => {
 });
 
 describe('audience(), client half', () => {
-  it('adds the panel page only: no collection, no route', () => {
+  it('adds the panel page and the dashboard widget only: no collection, no route', () => {
     const plugin = audienceClient({ retention: 30 });
     expect(plugin.name).toBe('audience');
     expect(plugin.routes).toBeUndefined();
     const config = plugin.configure!(base() as never) as unknown as Configured;
     expect(config.collections.map((c) => c.slug)).toEqual(['pages']);
     expect(config.panel.routes.audience.component).toBe(Dashboard);
+    expect(config.panel.components?.widgets).toEqual([
+      { component: Widget, placement: 'top-left' }
+    ]);
     expect(config.icons['custom-audience']).toBeTruthy();
+  });
+
+  it('leaves the widget out with `widget: false`, like the server half', () => {
+    const plugin = audienceClient({ widget: false });
+    const config = plugin.configure!(base() as never) as unknown as Configured;
+    expect(config.panel.components).toBeUndefined();
+    expect(config.panel.routes.audience.component).toBe(Dashboard);
   });
 });
 

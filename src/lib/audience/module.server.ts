@@ -161,7 +161,7 @@ export const audience = definePlugin(
     return {
       name: 'audience',
       configure: (config) => {
-        const withPanel = configureAudiencePanel(config);
+        const withPanel = configureAudiencePanel(config, options);
         const collections = withPanel.collections ?? [];
         // configure may run more than once: the collection is added once
         if (collections.some((existing) => existing.slug === 'pageviews')) return withPanel;

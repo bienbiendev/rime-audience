@@ -11,4 +11,10 @@ export type AudienceOptions = {
    * @default the server's time zone
    */
   timeZone?: string;
+  /**
+   * The Audience card of the panel dashboard, top left. `false` leaves it out; the Audience page
+   * stays.
+   * @default true
+   */
+  widget?: boolean;
 };

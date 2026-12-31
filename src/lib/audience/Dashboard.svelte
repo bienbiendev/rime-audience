@@ -1,8 +1,9 @@
 <script lang="ts">
   import Columns from './charts/Columns.svelte';
-  import { changeBy, formatOf } from './charts/format.js';
+  import { formatOf } from './charts/format.js';
   import Heatmap from './charts/Heatmap.svelte';
   import Minibars from './charts/Minibars.svelte';
+  import { figuresOf } from './figures.js';
   import { languageOf, stringsOf, type Language } from './i18n.js';
   import { DEFAULT_RANGE, RANGES, type Stats } from './stats.js';
 
@@ -63,36 +64,7 @@
   const share = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
   const last = (values: number[]) => values.slice(-14);
 
-  const figures = $derived.by(() => {
-    if (!stats) return [];
-    const { current, previous, daily } = stats;
-    return [
-      {
-        label: t.visits,
-        value: format.number(current.visits),
-        change: format.change(current.visits, previous?.visits ?? 0),
-        series: daily.map((d) => d.visits)
-      },
-      {
-        label: t.visitors,
-        value: format.number(current.visitors),
-        change: format.change(current.visitors, previous?.visitors ?? 0),
-        series: daily.map((d) => d.visitors)
-      },
-      {
-        label: t.pageviews,
-        value: format.number(current.pageviews),
-        change: format.change(current.pageviews, previous?.pageviews ?? 0),
-        series: daily.map((d) => d.pageviews)
-      },
-      {
-        label: t.depth,
-        value: format.number(current.depth, 1),
-        change: changeBy(format, current.depth, previous?.depth ?? 0),
-        series: daily.map((d) => d.depth)
-      }
-    ];
-  });
+  const figures = $derived(stats ? figuresOf(stats, language ?? 'en') : []);
 
   const totalDevices = $derived(
     stats ? stats.devices.mobile + stats.devices.desktop + stats.devices.unknown : 0

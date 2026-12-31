@@ -1,6 +1,7 @@
 /**
- * The Audience page's texts, in the panel language. The server reads the config's `panel.language`
- * and sends it with the figures, so the page needs nothing from the panel's own context.
+ * The texts of the Audience page and of the dashboard widget, in the panel language. The server
+ * reads the config's `panel.language` and sends it with the figures, so neither needs anything from
+ * the panel's own context.
  */
 
 export type Language = 'en' | 'fr';
@@ -12,6 +13,7 @@ const en = {
   title: 'Audience',
   period: 'Period',
   days: (count: number) => `${count} days`,
+  lastDays: (count: number) => `Last ${count} days`,
   live: 'right now',
   unavailable: 'The figures are not available at the moment.',
   empty:
@@ -57,6 +59,7 @@ const fr: Strings = {
   title: 'Audience',
   period: 'Période',
   days: (count) => `${count} jours`,
+  lastDays: (count) => `Les ${count} derniers jours`,
   live: 'en ce moment',
   unavailable: 'Les chiffres ne sont pas disponibles pour le moment.',
   empty:

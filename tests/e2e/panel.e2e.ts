@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { DESKTOP, IPHONE, STAFF_STATE } from './env.js';
 import { ANONYMOUS, insertRow, resetPageviews } from './helpers.js';
 
@@ -38,7 +38,7 @@ test.beforeEach(async ({ playwright, baseURL }) => {
 });
 
 /** A figure tile by its label. */
-const figure = (page: import('@playwright/test').Page, label: string) =>
+const figure = (page: Page, label: string) =>
   page.locator('.audience__figure').filter({ has: page.locator('.eyebrow', { hasText: label }) });
 
 test.describe('the Audience page', () => {
@@ -210,5 +210,75 @@ test.describe('the Audience page', () => {
     await expect(page.locator('.audience__footnote--page')).toContainText(
       'comparé aux 30 jours d’avant'
     );
+  });
+});
+
+test.describe('the dashboard widget', () => {
+  /** The Audience card of the dashboard, and one of its figures by its label. */
+  const card = (page: Page) =>
+    page.locator('.rz-dashboard-card').filter({ has: page.locator('.audience-widget') });
+  const cell = (page: Page, label: string) =>
+    card(page)
+      .locator('.audience-widget__figure')
+      .filter({ has: page.getByText(label, { exact: true }) });
+
+  test('sums up the last 30 days, top left on the dashboard', async ({ page }) => {
+    await page.goto('/panel');
+
+    await expect(card(page).locator('.rz-dashboard-card__title')).toHaveText('Audience');
+    await expect(card(page).locator('.rz-dashboard-card__description')).toHaveText('Last 30 days');
+    await expect(cell(page, 'Visits').locator('.audience-widget__value')).toHaveText('3');
+    await expect(cell(page, 'Unique visitors').locator('.audience-widget__value')).toHaveText('3');
+    await expect(cell(page, 'Page views').locator('.audience-widget__value')).toHaveText('4');
+    await expect(cell(page, 'Pages per visit').locator('.audience-widget__value')).toHaveText(
+      '1.3'
+    );
+    await expect(card(page).locator('.audience-widget__live')).toHaveText('3 right now');
+
+    // above the collections: the first card of the wide column
+    const first = page.locator('.rz-dashboard__collections .rz-dashboard-card').first();
+    await expect(first.locator('.audience-widget')).toBeVisible();
+  });
+
+  test('compares each figure with the 30 days before', async ({ page }) => {
+    // one more visit, 40 days ago: before the last 30 days
+    await insertRow({ page: '/blog', createdAt: new Date(Date.now() - 40 * DAY) });
+    await page.goto('/panel');
+    await expect(cell(page, 'Visits').locator('.audience-widget__foot > span')).toHaveText(
+      '↑ 200%'
+    );
+    await expect(cell(page, 'Page views').locator('.audience-widget__foot > span')).toHaveText(
+      '↑ 300%'
+    );
+  });
+
+  test('leads to the Audience page', async ({ page }) => {
+    await page.goto('/panel');
+    await card(page).getByRole('link', { name: 'Audience' }).click();
+    await expect(page).toHaveURL(/\/panel\/audience$/);
+    await expect(figure(page, 'Visits').locator('.audience__value')).toHaveText('3');
+  });
+
+  test('says the figures are not available when they fail to load', async ({ page }) => {
+    await page.route('**/api/audience/stats**', (route) => route.abort());
+    await page.goto('/panel');
+    await expect(card(page).locator('.audience-widget__notice')).toHaveText(
+      'The figures are not available at the moment.'
+    );
+    await expect(card(page).locator('.audience-widget__figure')).toHaveCount(0);
+  });
+
+  test('follows the language the server names', async ({ page }) => {
+    await page.route('**/api/audience/stats**', async (route) => {
+      const response = await route.fetch();
+      const stats = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({ response, json: { ...stats, language: 'fr' } });
+    });
+    await page.goto('/panel');
+    await expect(card(page).locator('.rz-dashboard-card__description')).toHaveText(
+      'Les 30 derniers jours'
+    );
+    await expect(cell(page, 'Visites').locator('.audience-widget__value')).toHaveText('3');
+    await expect(card(page).locator('.audience-widget__live')).toHaveText('3 en ce moment');
   });
 });
